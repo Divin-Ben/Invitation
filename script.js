@@ -21,15 +21,15 @@ const CONFIG = {
 
   deadline: "À préciser",
 
-  civilDate: "VENDREDI · 18 DÉCEMBRE · 2026",
+  civilDate: "VENDREDI · 18 Decembre · 2026",
   civilTime: "14h00",
   civilVenue: "Carrefour, avenue Gambela n° 93 · Référence Espace Bahalis",
   civilTheme: "Chocolat, beige et orange",
 
-  religiousDate: "DIMANCHE · 20 DÉCEMBRE · 2026",
+  religiousDate: "DIMANCHE · 20 Decembre · 2026",
   religiousTime: "09h00",
 
-  receptionDate: "DIMANCHE · 20 DÉCEMBRE · 2026",
+  receptionDate: "DIMANCHE · 20 Decembre · 2026",
   receptionTime: "18h00",
 
   dressCode: "FULL BLACK ELEGANCE",
