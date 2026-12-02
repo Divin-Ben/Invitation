@@ -58,9 +58,6 @@ footer{padding:60px 20px;text-align:center}
 #qr{display:flex;justify-content:center;margin:14px 0}
 .ticket .btn{color:#1a1612;border-color:#1a1612}
 .ticket .btn:hover{background:#1a1612;color:#f7f1e3}
-.ticket .btn.conf{background:#1a1612;color:#f7f1e3;display:block;width:100%}
-.ticket .btn.conf:disabled{opacity:.7;cursor:default}
-#confMsg{min-height:1.3em;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -129,8 +126,6 @@ footer{padding:60px 20px;text-align:center}
     <div id="qr"></div>
     <p id="cInfo">Présentez ce QR code à l’entrée de la réception.<br>Dimanche 20 décembre 2026, 18h00<br>Salle La Bonté, Bel Air</p>
     <a class="btn" id="dl" download="mon-qr-code.png" href="#">Enregistrer mon QR code</a>
-    <button class="btn conf" id="conf" type="button">Je confirme ma présence</button>
-    <p id="confMsg" role="status"></p>
     <button class="btn" id="fermer" type="button">Fermer</button>
   </div>
 </div>
@@ -141,10 +136,6 @@ footer{padding:60px 20px;text-align:center}
 // Par défaut, seul le code est mis dans le QR. Si votre scanner attend l'adresse complète,
 // remplacez "" par par exemple "https://votre-site.com/elegance-events/invitation.php?t="
 var QR_PREFIX = "";
-
-// Adresse EN LIGNE du fichier confirmer.php de votre application (doit commencer par https://)
-// Exemple : "https://votre-site.com/elegance-events/confirmer.php"
-var API_URL = "";
 
 var $ = function(i){return document.getElementById(i)};
 var p = new URLSearchParams(location.search);
@@ -160,12 +151,7 @@ $('voirQr').onclick = function(){
     $('cNom').textContent = 'Lien personnel requis';
     $('cInfo').textContent = 'Ouvrez le lien que vous avez reçu sur WhatsApp pour voir votre QR code personnel.';
     $('dl').style.display = 'none';
-    $('conf').style.display = 'none'; $('confMsg').textContent = '';
   } else {
-    $('conf').style.display = '';
-    var dejaOk = false;
-    try{ dejaOk = localStorage.getItem('conf_' + token) === '1'; }catch(e){}
-    if(dejaOk){ etatConfirme(); } else { $('conf').disabled = false; $('conf').textContent = 'Je confirme ma présence'; $('confMsg').textContent = ''; }
     $('cNom').textContent = nom || 'Invité(e)';
     $('cInfo').innerHTML = 'Présentez ce QR code à l’entrée de la réception.<br>Dimanche 20 décembre 2026, 18h00<br>Salle La Bonté, Bel Air';
     $('dl').style.display = '';
@@ -177,38 +163,6 @@ $('voirQr').onclick = function(){
   }
   $('carte').classList.add('on');
 };
-function etatConfirme(){
-  $('conf').textContent = 'Présence confirmée ✓';
-  $('conf').disabled = true;
-  $('confMsg').textContent = 'Merci, votre venue est bien enregistrée.';
-}
-// mode = 'ouverture' (automatique à l'ouverture du lien) ou 'bouton' (clic de l'invité)
-function envoyer(mode){
-  var manuel = (mode === 'bouton');
-  if(!API_URL){ if(manuel){ $('confMsg').textContent = 'La confirmation n’est pas encore activée.'; } return; }
-  if(manuel){ $('conf').disabled = true; $('confMsg').textContent = 'Envoi en cours…'; }
-  fetch(API_URL, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'t=' + encodeURIComponent(token) + '&mode=' + mode})
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      if(!d.ok){ throw new Error('refus'); }
-      try{ localStorage.setItem('conf_' + token, '1'); }catch(e){}
-      etatConfirme();
-    })
-    .catch(function(){
-      if(manuel){
-        $('conf').disabled = false;
-        $('confMsg').textContent = 'L’envoi a échoué. Vérifiez votre connexion et réessayez.';
-      }
-    });
-}
-$('conf').onclick = function(){ envoyer('bouton'); };
-
-// Confirmation automatique dès que l'invité ouvre son lien personnel
-(function(){
-  var deja = false;
-  try{ deja = localStorage.getItem('conf_' + token) === '1'; }catch(e){}
-  if(valide && !deja){ envoyer('ouverture'); }
-})();
 $('fermer').onclick = function(){ $('carte').classList.remove('on'); };
 </script>
 </body>
